@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\DepositHistory;
+use Illuminate\Support\Facades\DB; // Ajoutez en haut si nécessaire
 
 class SituationController extends Controller
 {
@@ -225,5 +226,44 @@ class SituationController extends Controller
             });
 
         return response()->json($histories);
+    }
+
+
+    public function resetDeposit(Request $request)
+    {
+        $validated = $request->validate([
+            'month' => 'required|integer|min:1|max:12',
+            'year' => 'required|integer',
+        ]);
+
+        $budget = MonthlyBudget::where('user_id', Auth::id())
+            ->where('month', $validated['month'])
+            ->where('year', $validated['year'])
+            ->first();
+
+        if ($budget) {
+            // Enregistrer dans l'historique le montant retiré
+            if ($budget->deposited_amount > 0) {
+                DepositHistory::create([
+                    'user_id' => Auth::id(),
+                    'monthly_budget_id' => $budget->id,
+                    'amount' => -$budget->deposited_amount, // Montant négatif pour indiquer un retrait
+                    'note' => 'VIDAGE DU SOLDE - Réinitialisation'
+                ]);
+            }
+
+            $budget->deposited_amount = 0;
+            $budget->save();
+
+            return redirect()->route('situations.index', [
+                'month' => $validated['month'],
+                'year' => $validated['year']
+            ])->with('success', 'Le solde déposé a été vidé avec succès !');
+        }
+
+        return redirect()->route('situations.index', [
+            'month' => $validated['month'],
+            'year' => $validated['year']
+        ])->with('error', 'Aucun solde trouvé pour ce mois.');
     }
 }

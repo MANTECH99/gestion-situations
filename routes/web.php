@@ -29,4 +29,5 @@ Route::middleware('auth')->group(function () {
 // Ajouter cette route
 
     Route::get('/situations/history/{month}/{year}', [SituationController::class, 'getHistory'])->name('situations.history');
+    Route::post('/situations/reset-deposit', [SituationController::class, 'resetDeposit'])->name('situations.reset-deposit');
 });

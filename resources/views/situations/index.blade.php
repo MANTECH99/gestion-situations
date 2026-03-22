@@ -50,9 +50,41 @@
                         <button onclick="openDepositModal()" class="bg-white text-blue-600 px-3 py-1 rounded text-sm">
                             <i class="fas fa-plus"></i> Ajouter
                         </button>
+                        <!-- NOUVEAU BOUTON VIDER -->
+                        <button onclick="openResetModal()" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
                         <button onclick="openHistoryModal()" class="bg-white text-blue-600 px-3 py-1 rounded text-sm">
                             <i class="fas fa-history"></i>
                         </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Modal Confirmation Vider Solde -->
+            <div id="resetModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+                <div class="bg-white rounded-lg max-w-md w-full">
+                    <div class="p-4 border-b">
+                        <h3 class="text-lg font-semibold">Vider le solde déposé</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="mb-4">
+                            <p class="text-gray-700 mb-2">Êtes-vous sûr de vouloir vider le solde déposé du mois de <strong>{{ $months[$month] }} {{ $year }}</strong> ?</p>
+                            <p class="text-sm text-red-600">⚠️ Cette action est irréversible !</p>
+                            <p class="text-sm text-gray-500 mt-2">Le solde actuel de <strong>{{ number_format($budget->deposited_amount, 0, ',', ' ') }} FCFA</strong> sera remis à zéro.</p>
+                        </div>
+                        <form action="{{ route('situations.reset-deposit') }}" method="POST" class="flex gap-2">
+                            @csrf
+                            <input type="hidden" name="month" value="{{ $month }}">
+                            <input type="hidden" name="year" value="{{ $year }}">
+                            <button type="button" onclick="closeResetModal()"
+                                    class="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">
+                                Annuler
+                            </button>
+                            <button type="submit"
+                                    class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                                <i class="fas fa-trash-alt mr-1"></i> Vider
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -464,6 +496,7 @@
             var historyModal = document.getElementById('historyModal');
             var editModal = document.getElementById('editSituationModal');
             var viewModal = document.getElementById('viewSituationModal');
+            var resetModal = document.getElementById('resetModal'); // AJOUTER
 
             if (event.target === addModal) {
                 closeAddSituationModal();
@@ -480,6 +513,19 @@
             if (event.target === viewModal) {
                 closeViewModal();
             }
+            if (event.target === resetModal) { // AJOUTER
+                closeResetModal();
+            }
+        }
+
+        function openResetModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+            document.getElementById('resetModal').classList.add('flex');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+            document.getElementById('resetModal').classList.remove('flex');
         }
     </script>
 @endsection
