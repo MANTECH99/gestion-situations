@@ -48,7 +48,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button onclick="openDepositModal()" class="bg-white text-blue-600 px-3 py-1 rounded text-sm">
-                            <i class="fas fa-plus"></i> Ajouter
+                            <i class="fas fa-plus"></i>
                         </button>
                         <!-- NOUVEAU BOUTON VIDER -->
                         <button onclick="openResetModal()" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
