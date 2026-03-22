@@ -43,7 +43,7 @@ class SituationController extends Controller
         $situations = Situation::where('user_id', $userId)
             ->where('month', $month)
             ->where('year', $year)
-            ->orderBy('created_at', 'desc')
+            ->orderBy('created_at', 'asc')
             ->get();
 
         $totalExpenses = $situations->sum('amount');
